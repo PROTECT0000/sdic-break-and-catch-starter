@@ -97,6 +97,7 @@ docker rm -f blog-api
 |---|---|
 | No workflow runs after a push | Open the **Actions** tab and enable workflows for the repository |
 | `denied: permission_denied` when pushing to ghcr.io | **Settings → Actions → General → Workflow permissions**: the job asks for `packages: write`; check the package under your profile's **Packages** is linked to this repository |
+| `denied` at the end of `Push image` on the very first run | The step retries by itself; if all attempts fail, press **Re-run failed jobs** |
 | Attest step fails about the plan or visibility | The repository must be **public** |
 | `ADMIN_TOKEN is empty` in deploy | Create the repository secret from step 2 (exact name, uppercase) |
 | Fork PR shows "workflow awaiting approval" | Expected. Press **Approve and run workflows** |
