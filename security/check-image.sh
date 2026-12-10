@@ -7,7 +7,8 @@
 #   1. a FROM line uses no tag or the "latest" tag (the build is not reproducible),
 #   2. the image runs as root,
 #   3. the operating system inside the image is past its end of life (no more security fixes),
-#   4. the Node.js runtime inside the image is past its end of life.
+#   4. the Node.js runtime inside the image is past its end of life,
+#   5. a secret-looking ENV variable (TOKEN, SECRET, PASSWORD, API_KEY, ...) is baked into the image.
 # End-of-life dates live in security/eol-data.txt.
 set -uo pipefail
 
@@ -90,6 +91,17 @@ if [ -z "$node_version" ]; then
   warn "NODE_VERSION is not set in the image, cannot tell which Node.js it uses"
 else
   eol_check node "${node_version%%.*}" "Node.js $node_version"
+fi
+
+echo "== 5. Secrets baked into the image"
+secret_names="$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" |
+  awk -F= 'toupper($1) ~ /(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY|CREDENTIAL)/ && $2 != "" { print $1 }')"
+if [ -n "$secret_names" ]; then
+  while read -r name; do
+    fail "ENV $name is set in the image, pass secrets at run time (docker run -e) instead"
+  done <<<"$secret_names"
+else
+  pass "no secret-looking ENV variables in the image"
 fi
 
 echo
