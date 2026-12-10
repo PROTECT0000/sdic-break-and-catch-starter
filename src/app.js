@@ -4,6 +4,7 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 
 const MAX_BODY_BYTES = 100 * 1024;
+const MAX_TITLE_LENGTH = 200;
 
 function send(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -72,6 +73,9 @@ function createApp({ adminToken }) {
       }
       if (typeof body.title !== 'string' || body.title.trim() === '') {
         return send(res, 400, { error: 'title is required' });
+      }
+      if (body.title.trim().length > MAX_TITLE_LENGTH) {
+        return send(res, 400, { error: `title must be at most ${MAX_TITLE_LENGTH} characters` });
       }
       const post = { id: nextId++, title: body.title.trim(), content: String(body.content ?? '') };
       posts.push(post);
