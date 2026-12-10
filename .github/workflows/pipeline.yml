@@ -100,7 +100,14 @@ jobs:
           TAG="$IMAGE:sha-${GITHUB_SHA::7}"
           echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
           docker tag blog-api:ci "$TAG"
-          docker push "$TAG"
+          # The very first push to a new ghcr.io package is sometimes denied while GitHub creates
+          # the package; a retry a few seconds later succeeds.
+          for attempt in 1 2 3; do
+            docker push "$TAG" && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "Push attempt $attempt failed, retrying in 15 seconds"
+            sleep 15
+          done
           REPO_DIGEST="$(docker image inspect --format '{{index .RepoDigests 0}}' "$TAG")"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
           echo "digest=${REPO_DIGEST#*@}" >> "$GITHUB_OUTPUT"
