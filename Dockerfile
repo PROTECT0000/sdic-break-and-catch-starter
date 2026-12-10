@@ -1,7 +1,6 @@
 FROM node:24-alpine
 
 ENV NODE_ENV=production
-ENV API_TOKEN=demo-not-a-real-secret
 WORKDIR /app
 
 COPY --chown=node:node package*.json ./
