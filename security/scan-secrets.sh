@@ -21,6 +21,10 @@ RULES=(
   "Private key"         ""   "-----BEGIN [A-Z ]*PRIVATE KEY-----"
   "Password in URL"     ""   "[a-zA-Z][a-zA-Z0-9+.-]*://[^/:@[:space:]]+:[^/@[:space:]]+@"
   "Hardcoded secret"    "-i" "(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)[a-z0-9_]*[\"']?[[:space:]]*[:=][[:space:]]*[\"'][^\"'[:space:]$][^\"'[:space:]]{7,}[\"']"
+  # A quoted string that is only the start of a known key, to be joined with the rest later ("AKIA" + "...").
+  "Split credential"    ""   "[\"'](AKIA|gh[pousr]_|xox[abprs]-|AIza)[A-Za-z0-9_-]{0,15}[\"']"
+  # Base64 of text starting with: Bearer, "Basic ", AKIA, -----BEGIN, eyJ (a JWT).
+  "Base64 credential"   ""   "[\"'](QmVhcmVy|QmFzaWMg|QUtJQ[TUV]|LS0tLS1CRUdJTi|ZXlK)[A-Za-z0-9+/_-]{8,}={0,2}[\"']"
 )
 
 findings=0
